@@ -2,6 +2,15 @@ import { useState } from "react";
 import { useGetBooks, getGetBooksQueryKey, useCreateBook, useGetCategories, getGetCategoriesQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Search, Plus, Eye, Pencil, Book } from "lucide-react";
 
 export default function Buku() {
   const [search, setSearch] = useState("");
@@ -52,163 +61,161 @@ export default function Buku() {
   };
 
   return (
-    <div>
-      <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
-        <h1 className="h2 fw-bold">Data Buku</h1>
-        <button className="btn btn-primary fw-bold" onClick={() => setShowModal(true)}>
-          <i className="bi bi-plus-lg me-2"></i>Tambah Buku
-        </button>
-      </div>
-
-      <div className="card shadow-sm border-0 mb-4">
-        <div className="card-body p-3">
-          <div className="row g-3">
-            <div className="col-md-6 col-lg-4">
-              <div className="input-group">
-                <span className="input-group-text bg-light border-end-0"><i className="bi bi-search text-muted"></i></span>
-                <input 
-                  type="text" 
-                  className="form-control border-start-0 ps-0" 
-                  placeholder="Cari judul, pengarang, ISBN..." 
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-3xl font-bold tracking-tight">Data Buku</h1>
+        <Dialog open={showModal} onOpenChange={setShowModal}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Tambah Buku
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>Tambah Buku Baru</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+              <div className="space-y-2">
+                <Label htmlFor="title">Judul Buku</Label>
+                <Input id="title" required value={title} onChange={e => setTitle(e.target.value)} />
               </div>
-            </div>
-            <div className="col-md-6 col-lg-3">
-              <select className="form-select bg-light">
-                <option value="">Semua Kategori</option>
-                {categories?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </div>
-          </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="author">Pengarang</Label>
+                  <Input id="author" required value={author} onChange={e => setAuthor(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="isbn">ISBN</Label>
+                  <Input id="isbn" required value={isbn} onChange={e => setIsbn(e.target.value)} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="category">Kategori</Label>
+                  <Select value={categoryId} onValueChange={setCategoryId} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pilih Kategori" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories?.map(c => (
+                        <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="year">Tahun Terbit</Label>
+                  <Input id="year" type="number" value={publishedYear} onChange={e => setPublishedYear(e.target.value)} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="stock">Stok Awal</Label>
+                <Input id="stock" type="number" min="1" required value={stock} onChange={e => setStock(e.target.value)} />
+              </div>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button type="button" variant="outline" onClick={() => setShowModal(false)}>Batal</Button>
+                <Button type="submit" disabled={createBook.isPending}>
+                  {createBook.isPending ? 'Menyimpan...' : 'Simpan Buku'}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-4 p-4 bg-card border rounded-lg shadow-sm">
+        <div className="relative flex-1">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Cari judul, pengarang, ISBN..."
+            className="pl-9"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <div className="w-full sm:w-[200px]">
+          <Select>
+            <SelectTrigger>
+              <SelectValue placeholder="Semua Kategori" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Kategori</SelectItem>
+              {categories?.map(c => (
+                <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
-      <div className="card shadow-sm border-0">
-        <div className="card-body p-0">
-          {isLoading ? (
-            <div className="text-center py-5">
-              <div className="spinner-border text-primary" role="status"></div>
-            </div>
-          ) : (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0">
-                <thead className="table-light">
-                  <tr>
-                    <th scope="col" className="ps-4">Info Buku</th>
-                    <th scope="col">Kategori</th>
-                    <th scope="col">Stok</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" className="text-end pe-4">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {booksData?.books?.map((book) => (
-                    <tr key={book.id}>
-                      <td className="ps-4">
-                        <div className="d-flex align-items-center">
-                          <div className="bg-light rounded d-flex align-items-center justify-content-center me-3" style={{ width: "40px", height: "55px" }}>
-                            <i className="bi bi-book text-secondary fs-4"></i>
-                          </div>
-                          <div>
-                            <div className="fw-bold">{book.title}</div>
-                            <div className="small text-muted">{book.author} &bull; ISBN: {book.isbn}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td><span className="badge bg-secondary rounded-pill fw-normal">{book.categoryName}</span></td>
-                      <td>
-                        <div className="fw-bold">{book.available} / {book.stock}</div>
-                        <div className="small text-muted">Tersedia</div>
-                      </td>
-                      <td>
-                        {book.available > 0 ? (
-                          <span className="badge bg-success bg-opacity-10 text-success border border-success-subtle">Tersedia</span>
-                        ) : (
-                          <span className="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle">Dipinjam</span>
-                        )}
-                      </td>
-                      <td className="text-end pe-4">
-                        <button className="btn btn-sm btn-light text-primary me-2"><i className="bi bi-eye"></i></button>
-                        <button className="btn btn-sm btn-light text-secondary"><i className="bi bi-pencil"></i></button>
-                      </td>
-                    </tr>
-                  ))}
-                  {!booksData?.books?.length && (
-                    <tr>
-                      <td colSpan={5} className="text-center py-5 text-muted">Data buku tidak ditemukan.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-        {booksData && booksData.total > (booksData.limit || 10) && (
-          <div className="card-footer bg-white py-3 d-flex justify-content-between align-items-center">
-            <span className="text-muted small">Menampilkan 1-10 dari {booksData.total} buku</span>
-            <ul className="pagination pagination-sm mb-0">
-              <li className="page-item disabled"><a className="page-link" href="#">Batal</a></li>
-              <li className="page-item active"><a className="page-link" href="#">1</a></li>
-              <li className="page-item"><a className="page-link" href="#">2</a></li>
-              <li className="page-item"><a className="page-link" href="#">Lanjut</a></li>
-            </ul>
+      <div className="bg-card border rounded-lg shadow-sm overflow-hidden">
+        {isLoading ? (
+          <div className="p-8 space-y-4">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-16 w-full" />
+            ))}
           </div>
+        ) : (
+          <Table>
+            <TableHeader className="bg-muted/50">
+              <TableRow>
+                <TableHead className="w-[400px]">Info Buku</TableHead>
+                <TableHead>Kategori</TableHead>
+                <TableHead>Stok</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {booksData?.books?.map((book) => (
+                <TableRow key={book.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="bg-muted rounded-md w-10 h-14 flex items-center justify-center shrink-0">
+                        <Book className="w-5 h-5 text-muted-foreground" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-sm">{book.title}</span>
+                        <span className="text-xs text-muted-foreground">{book.author} &bull; ISBN: {book.isbn}</span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="secondary" className="font-normal">{book.categoryName}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="font-medium text-sm">{book.available} / {book.stock}</div>
+                    <div className="text-xs text-muted-foreground">Tersedia</div>
+                  </TableCell>
+                  <TableCell>
+                    {book.available > 0 ? (
+                      <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">Tersedia</Badge>
+                    ) : (
+                      <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-200">Dipinjam</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-primary">
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {!booksData?.books?.length && (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                    Data buku tidak ditemukan.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         )}
       </div>
-
-      {showModal && (
-        <div className="modal show d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-          <div className="modal-dialog modal-dialog-centered modal-lg">
-            <div className="modal-content border-0 shadow">
-              <div className="modal-header border-bottom-0 pb-0">
-                <h5 className="modal-title fw-bold">Tambah Buku Baru</h5>
-                <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
-              </div>
-              <div className="modal-body">
-                <form onSubmit={handleSubmit}>
-                  <div className="row g-3 mb-3">
-                    <div className="col-md-12">
-                      <label className="form-label fw-bold">Judul Buku</label>
-                      <input type="text" className="form-control" required value={title} onChange={e => setTitle(e.target.value)} />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label fw-bold">Pengarang</label>
-                      <input type="text" className="form-control" required value={author} onChange={e => setAuthor(e.target.value)} />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label fw-bold">ISBN</label>
-                      <input type="text" className="form-control" required value={isbn} onChange={e => setIsbn(e.target.value)} />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label fw-bold">Kategori</label>
-                      <select className="form-select" required value={categoryId} onChange={e => setCategoryId(e.target.value)}>
-                        <option value="">Pilih Kategori</option>
-                        {categories?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                      </select>
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">Tahun Terbit</label>
-                      <input type="number" className="form-control" value={publishedYear} onChange={e => setPublishedYear(e.target.value)} />
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">Stok Awal</label>
-                      <input type="number" className="form-control" min="1" required value={stock} onChange={e => setStock(e.target.value)} />
-                    </div>
-                  </div>
-                  <div className="d-flex justify-content-end gap-2 mt-4">
-                    <button type="button" className="btn btn-light fw-bold" onClick={() => setShowModal(false)}>Batal</button>
-                    <button type="submit" className="btn btn-primary fw-bold" disabled={createBook.isPending}>
-                      {createBook.isPending ? 'Menyimpan...' : 'Simpan Buku'}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

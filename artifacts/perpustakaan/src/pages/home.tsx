@@ -1,5 +1,9 @@
 import { useGetDashboardStats, getGetDashboardStatsQueryKey, useGetActivities, getGetActivitiesQueryKey } from "@workspace/api-client-react";
 import { format } from "date-fns";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { BookOpen, Users, ArrowLeftRight, User, Book } from "lucide-react";
 
 export default function Home() {
   const { data: stats, isLoading: statsLoading } = useGetDashboardStats({
@@ -15,85 +19,115 @@ export default function Home() {
   });
 
   return (
-    <div>
-      <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-        <h1 className="h2">Beranda</h1>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Beranda</h1>
       </div>
 
       {statsLoading ? (
-        <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status"></div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-4" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-12 mb-2" />
+                <Skeleton className="h-3 w-32" />
+              </CardContent>
+            </Card>
+          ))}
         </div>
       ) : stats ? (
-        <div className="row g-4 mb-4">
-          <div className="col-md-4">
-            <div className="card text-white bg-primary shadow-sm h-100">
-              <div className="card-body">
-                <h5 className="card-title"><i className="bi bi-book me-2"></i>Total Buku</h5>
-                <h2 className="display-4 fw-bold mb-0">{stats.totalBooks}</h2>
-                <div className="mt-2 small opacity-75">{stats.booksAvailable} Tersedia</div>
-              </div>
-            </div>
-          </div>
-          <div className="col-md-4">
-            <div className="card text-white bg-success shadow-sm h-100">
-              <div className="card-body">
-                <h5 className="card-title"><i className="bi bi-people me-2"></i>Total Anggota</h5>
-                <h2 className="display-4 fw-bold mb-0">{stats.totalMembers}</h2>
-              </div>
-            </div>
-          </div>
-          <div className="col-md-4">
-            <div className="card text-white bg-warning shadow-sm h-100">
-              <div className="card-body">
-                <h5 className="card-title"><i className="bi bi-arrow-left-right me-2"></i>Peminjaman Aktif</h5>
-                <h2 className="display-4 fw-bold mb-0">{stats.activeLoans}</h2>
-                <div className="mt-2 small opacity-75">{stats.overdueLoans > 0 ? `${stats.overdueLoans} Terlambat` : 'Tidak ada terlambat'}</div>
-              </div>
-            </div>
-          </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card className="bg-primary text-primary-foreground shadow-sm">
+            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
+              <BookOpen className="w-5 h-5 mr-2" />
+              <CardTitle className="text-sm font-medium">Total Buku</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-bold">{stats.totalBooks}</div>
+              <p className="text-sm opacity-80 mt-1">{stats.booksAvailable} Tersedia</p>
+            </CardContent>
+          </Card>
+          
+          <Card className="bg-emerald-600 text-white shadow-sm">
+            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
+              <Users className="w-5 h-5 mr-2" />
+              <CardTitle className="text-sm font-medium">Total Anggota</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-bold">{stats.totalMembers}</div>
+            </CardContent>
+          </Card>
+          
+          <Card className="bg-amber-500 text-white shadow-sm">
+            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
+              <ArrowLeftRight className="w-5 h-5 mr-2" />
+              <CardTitle className="text-sm font-medium">Peminjaman Aktif</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-bold">{stats.activeLoans}</div>
+              <p className="text-sm opacity-80 mt-1">
+                {stats.overdueLoans > 0 ? `${stats.overdueLoans} Terlambat` : 'Tidak ada terlambat'}
+              </p>
+            </CardContent>
+          </Card>
         </div>
       ) : null}
 
-      <div className="card shadow-sm">
-        <div className="card-header bg-white py-3">
-          <h5 className="mb-0 fw-bold">Aktivitas Terkini</h5>
-        </div>
-        <div className="card-body p-0">
+      <Card className="shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-xl">Aktivitas Terkini</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
           {activitiesLoading ? (
-            <div className="text-center py-4">
-              <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
+            <div className="p-8 space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center space-x-4">
+                  <Skeleton className="h-12 w-12 rounded-full" />
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-4 w-1/3" />
+                    <Skeleton className="h-3 w-1/4" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : activities && activities.length > 0 ? (
-            <div className="list-group list-group-flush">
+            <div className="divide-y">
               {activities.map((activity) => (
-                <div key={activity.id} className="list-group-item list-group-item-action p-3">
-                  <div className="d-flex w-100 justify-content-between align-items-center">
-                    <div>
-                      <h6 className="mb-1 fw-bold">
-                        {activity.type === 'borrow' && <span className="badge bg-warning text-dark me-2">Pinjam</span>}
-                        {activity.type === 'return' && <span className="badge bg-success me-2">Kembali</span>}
-                        {activity.type === 'new_book' && <span className="badge bg-primary me-2">Buku Baru</span>}
-                        {activity.type === 'new_member' && <span className="badge bg-info text-dark me-2">Anggota Baru</span>}
-                        {activity.description}
-                      </h6>
-                      <small className="text-muted">
-                        {activity.memberName && <span className="me-3"><i className="bi bi-person me-1"></i>{activity.memberName}</span>}
-                        {activity.bookTitle && <span><i className="bi bi-book me-1"></i>{activity.bookTitle}</span>}
-                      </small>
+                <div key={activity.id} className="p-4 flex justify-between items-center hover:bg-muted/50 transition-colors">
+                  <div className="space-y-1">
+                    <div className="flex items-center">
+                      {activity.type === 'borrow' && <Badge variant="secondary" className="bg-amber-100 text-amber-800 hover:bg-amber-100 mr-2">Pinjam</Badge>}
+                      {activity.type === 'return' && <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 mr-2">Kembali</Badge>}
+                      {activity.type === 'new_book' && <Badge className="mr-2">Buku Baru</Badge>}
+                      {activity.type === 'new_member' && <Badge variant="secondary" className="bg-sky-100 text-sky-800 hover:bg-sky-100 mr-2">Anggota Baru</Badge>}
+                      <span className="font-medium text-sm">{activity.description}</span>
                     </div>
-                    <small className="text-muted">{format(new Date(activity.createdAt), 'dd MMM yyyy HH:mm')}</small>
+                    <div className="flex items-center text-xs text-muted-foreground gap-3">
+                      {activity.memberName && (
+                        <span className="flex items-center"><User className="w-3 h-3 mr-1" /> {activity.memberName}</span>
+                      )}
+                      {activity.bookTitle && (
+                        <span className="flex items-center"><Book className="w-3 h-3 mr-1" /> {activity.bookTitle}</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-xs text-muted-foreground whitespace-nowrap">
+                    {format(new Date(activity.createdAt), 'dd MMM yyyy HH:mm')}
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="text-center py-4 text-muted">
-              <p className="mb-0">Belum ada aktivitas.</p>
+            <div className="p-8 text-center text-muted-foreground">
+              <p>Belum ada aktivitas.</p>
             </div>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

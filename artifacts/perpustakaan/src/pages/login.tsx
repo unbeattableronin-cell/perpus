@@ -2,6 +2,12 @@ import { useState } from "react";
 import { useLogin } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { BookOpen } from "lucide-react";
 
 export default function Login() {
   const [email, setEmail] = useState("admin@perpustakaan.id");
@@ -29,68 +35,59 @@ export default function Login() {
   };
 
   return (
-    <div className="vh-100 d-flex align-items-center justify-content-center" style={{ backgroundColor: "#f0f2f5" }}>
-      <div className="card shadow-sm" style={{ width: "100%", maxWidth: "400px", borderRadius: "12px" }}>
-        <div className="card-body p-4">
-          <div className="text-center mb-4">
-            <div className="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style={{ width: "60px", height: "60px" }}>
-              <i className="bi bi-book-half fs-2"></i>
-            </div>
-            <h4 className="fw-bold mb-1">MASUK</h4>
-            <p className="text-muted small">PERPUSTAKAAN</p>
+    <div className="min-h-screen flex items-center justify-center bg-muted p-4">
+      <Card className="w-full max-w-md shadow-lg">
+        <CardHeader className="text-center space-y-2 pt-8">
+          <div className="mx-auto bg-primary text-primary-foreground rounded-full w-16 h-16 flex items-center justify-center mb-2">
+            <BookOpen className="w-8 h-8" />
           </div>
-
-          <form onSubmit={handleSubmit}>
-            <div className="mb-3">
-              <label className="form-label small fw-bold text-muted">Email</label>
-              <div className="input-group">
-                <span className="input-group-text bg-light border-end-0"><i className="bi bi-envelope text-muted"></i></span>
-                <input 
-                  type="email" 
-                  className="form-control border-start-0 ps-0" 
-                  placeholder="Masukkan email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  required
-                />
-              </div>
+          <CardTitle className="text-2xl font-bold">MASUK</CardTitle>
+          <CardDescription>PERPUSTAKAAN</CardDescription>
+        </CardHeader>
+        <CardContent className="pb-8">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input 
+                id="email"
+                type="email" 
+                placeholder="Masukkan email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+              />
             </div>
-            <div className="mb-3">
-              <label className="form-label small fw-bold text-muted">Password</label>
-              <div className="input-group">
-                <span className="input-group-text bg-light border-end-0"><i className="bi bi-lock text-muted"></i></span>
-                <input 
-                  type="password" 
-                  className="form-control border-start-0 ps-0" 
-                  placeholder="Masukkan password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input 
+                id="password"
+                type="password" 
+                placeholder="Masukkan password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+              />
             </div>
-            <div className="mb-4 d-flex justify-content-between align-items-center">
-              <div className="form-check">
-                <input 
-                  type="checkbox" 
-                  className="form-check-input" 
-                  id="rememberMe" 
-                  checked={rememberMe}
-                  onChange={e => setRememberMe(e.target.checked)}
-                />
-                <label className="form-check-label small" htmlFor="rememberMe">Ingat Saya</label>
-              </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox 
+                id="rememberMe" 
+                checked={rememberMe}
+                onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+              />
+              <Label htmlFor="rememberMe" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                Ingat Saya
+              </Label>
             </div>
-            <button 
+            <Button 
               type="submit" 
-              className="btn btn-primary w-100 py-2 fw-bold"
+              className="w-full font-bold"
               disabled={login.isPending}
             >
               {login.isPending ? 'Memproses...' : 'MASUK'}
-            </button>
+            </Button>
           </form>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

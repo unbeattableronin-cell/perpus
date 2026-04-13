@@ -3,6 +3,16 @@ import { useGetMembers, getGetMembersQueryKey, useCreateMember } from "@workspac
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { Search, Plus, Pencil, Mail, Phone } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export default function Anggota() {
   const [search, setSearch] = useState("");
@@ -38,132 +48,132 @@ export default function Anggota() {
   };
 
   return (
-    <div>
-      <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
-        <h1 className="h2 fw-bold">Data Anggota</h1>
-        <button className="btn btn-primary fw-bold" onClick={() => setShowModal(true)}>
-          <i className="bi bi-plus-lg me-2"></i>Tambah Anggota
-        </button>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-3xl font-bold tracking-tight">Data Anggota</h1>
+        <Dialog open={showModal} onOpenChange={setShowModal}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Tambah Anggota
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Tambah Anggota Baru</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Nama Lengkap</Label>
+                <Input id="name" required value={name} onChange={e => setName(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone">No. Telepon</Label>
+                <Input id="phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="address">Alamat</Label>
+                <Textarea id="address" rows={2} value={address} onChange={e => setAddress(e.target.value)} />
+              </div>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button type="button" variant="outline" onClick={() => setShowModal(false)}>Batal</Button>
+                <Button type="submit" disabled={createMember.isPending}>
+                  {createMember.isPending ? 'Menyimpan...' : 'Simpan'}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
 
-      <div className="card shadow-sm border-0 mb-4">
-        <div className="card-body p-3">
-          <div className="row">
-            <div className="col-md-6 col-lg-4">
-              <div className="input-group">
-                <span className="input-group-text bg-light border-end-0"><i className="bi bi-search text-muted"></i></span>
-                <input 
-                  type="text" 
-                  className="form-control border-start-0 ps-0" 
-                  placeholder="Cari nama, email, telepon..." 
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-            </div>
+      <div className="p-4 bg-card border rounded-lg shadow-sm">
+        <div className="relative max-w-sm">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Cari nama, email, telepon..."
+            className="pl-9"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="bg-card border rounded-lg shadow-sm overflow-hidden">
+        {isLoading ? (
+          <div className="p-8 space-y-4">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-16 w-full" />
+            ))}
           </div>
-        </div>
+        ) : (
+          <Table>
+            <TableHeader className="bg-muted/50">
+              <TableRow>
+                <TableHead>Profil</TableHead>
+                <TableHead>Kontak</TableHead>
+                <TableHead>Terdaftar</TableHead>
+                <TableHead className="text-center">Pinjaman Aktif</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {members?.map((member) => (
+                <TableRow key={member.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-10 w-10">
+                        <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
+                          {member.name.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-sm">{member.name}</span>
+                        <span className="text-xs text-muted-foreground">ID: MMB-{member.id.toString().padStart(4, '0')}</span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center text-sm">
+                        <Mail className="h-3 w-3 mr-2 text-muted-foreground" />
+                        <a href={`mailto:${member.email}`} className="hover:underline">{member.email}</a>
+                      </div>
+                      <div className="flex items-center text-xs text-muted-foreground">
+                        <Phone className="h-3 w-3 mr-2" />
+                        {member.phone || '-'}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {member.memberSince ? format(new Date(member.memberSince), 'dd MMM yyyy') : '-'}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Badge variant={member.activeLoans ? "default" : "secondary"} className={member.activeLoans ? "bg-amber-100 text-amber-800 hover:bg-amber-100 border-transparent" : "font-normal"}>
+                      {member.activeLoans || 0} Buku
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {!members?.length && (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                    Data anggota tidak ditemukan.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        )}
       </div>
-
-      <div className="card shadow-sm border-0">
-        <div className="card-body p-0">
-          {isLoading ? (
-            <div className="text-center py-5">
-              <div className="spinner-border text-primary" role="status"></div>
-            </div>
-          ) : (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0">
-                <thead className="table-light">
-                  <tr>
-                    <th scope="col" className="ps-4">Profil</th>
-                    <th scope="col">Kontak</th>
-                    <th scope="col">Terdaftar</th>
-                    <th scope="col" className="text-center">Pinjaman Aktif</th>
-                    <th scope="col" className="text-end pe-4">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {members?.map((member) => (
-                    <tr key={member.id}>
-                      <td className="ps-4">
-                        <div className="d-flex align-items-center">
-                          <div className="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 fw-bold" style={{ width: "40px", height: "40px" }}>
-                            {member.name.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <div className="fw-bold">{member.name}</div>
-                            <div className="small text-muted">ID: MMB-{member.id.toString().padStart(4, '0')}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <div><a href={`mailto:${member.email}`} className="text-decoration-none">{member.email}</a></div>
-                        <div className="small text-muted">{member.phone || '-'}</div>
-                      </td>
-                      <td>
-                        {member.memberSince ? format(new Date(member.memberSince), 'dd MMM yyyy') : '-'}
-                      </td>
-                      <td className="text-center">
-                        <span className={`badge ${member.activeLoans ? 'bg-warning text-dark' : 'bg-light text-secondary'} rounded-pill px-3`}>
-                          {member.activeLoans || 0} Buku
-                        </span>
-                      </td>
-                      <td className="text-end pe-4">
-                        <button className="btn btn-sm btn-light text-secondary me-2"><i className="bi bi-pencil"></i></button>
-                      </td>
-                    </tr>
-                  ))}
-                  {!members?.length && (
-                    <tr>
-                      <td colSpan={5} className="text-center py-5 text-muted">Data anggota tidak ditemukan.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {showModal && (
-        <div className="modal show d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content border-0 shadow">
-              <div className="modal-header border-bottom-0 pb-0">
-                <h5 className="modal-title fw-bold">Tambah Anggota Baru</h5>
-                <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
-              </div>
-              <div className="modal-body">
-                <form onSubmit={handleSubmit}>
-                  <div className="mb-3">
-                    <label className="form-label fw-bold">Nama Lengkap</label>
-                    <input type="text" className="form-control" required value={name} onChange={e => setName(e.target.value)} />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label fw-bold">Email</label>
-                    <input type="email" className="form-control" required value={email} onChange={e => setEmail(e.target.value)} />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label fw-bold">No. Telepon</label>
-                    <input type="tel" className="form-control" value={phone} onChange={e => setPhone(e.target.value)} />
-                  </div>
-                  <div className="mb-4">
-                    <label className="form-label fw-bold">Alamat</label>
-                    <textarea className="form-control" rows={2} value={address} onChange={e => setAddress(e.target.value)}></textarea>
-                  </div>
-                  <div className="d-flex justify-content-end gap-2">
-                    <button type="button" className="btn btn-light fw-bold" onClick={() => setShowModal(false)}>Batal</button>
-                    <button type="submit" className="btn btn-primary fw-bold" disabled={createMember.isPending}>
-                      {createMember.isPending ? 'Menyimpan...' : 'Simpan'}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,3 +1,9 @@
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Headset } from "lucide-react";
+
 export default function Pertanyaan() {
   const faqs = [
     {
@@ -23,47 +29,61 @@ export default function Pertanyaan() {
   ];
 
   return (
-    <div>
-      <nav aria-label="breadcrumb">
-        <ol className="breadcrumb">
-          <li className="breadcrumb-item"><a href="#" className="text-decoration-none">Bantuan</a></li>
-          <li className="breadcrumb-item active" aria-current="page">Pertanyaan Umum</li>
-        </ol>
-      </nav>
+    <div className="space-y-6">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink href="/">Bantuan</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>Pertanyaan Umum</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
 
-      <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
-        <h1 className="h2 fw-bold">Pertanyaan Umum</h1>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Pertanyaan Umum</h1>
       </div>
 
-      <div className="row">
-        <div className="col-lg-8">
-          <div className="card shadow-sm border-0">
-            <div className="card-body p-4">
-              {faqs.map((faq, index) => (
-                <div key={index} className="mb-4 pb-4 border-bottom">
-                  <h5 className="fw-bold d-flex align-items-start mb-3">
-                    <span className="badge bg-primary rounded-circle p-2 me-3 fs-6 d-flex align-items-center justify-content-center" style={{ width: "32px", height: "32px" }}>
-                      {index + 1}
-                    </span>
-                    {faq.q}
-                  </h5>
-                  <div className="bg-light p-3 rounded text-secondary ms-5 border border-light-subtle">
-                    {faq.a}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <Card>
+            <CardContent className="p-6">
+              <Accordion type="single" collapsible className="w-full">
+                {faqs.map((faq, index) => (
+                  <AccordionItem key={index} value={`item-${index}`}>
+                    <AccordionTrigger className="text-left font-semibold text-base hover:no-underline hover:text-primary">
+                      <div className="flex items-start gap-3">
+                        <span className="flex items-center justify-center bg-primary/10 text-primary rounded-full w-6 h-6 text-sm shrink-0">
+                          {index + 1}
+                        </span>
+                        {faq.q}
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground pl-9 leading-relaxed">
+                      {faq.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </CardContent>
+          </Card>
         </div>
-        <div className="col-lg-4">
-          <div className="card shadow-sm border-0 bg-primary text-white mt-4 mt-lg-0">
-            <div className="card-body p-4 text-center">
-              <i className="bi bi-headset display-4 mb-3 d-block"></i>
-              <h5 className="fw-bold">Butuh Bantuan Lain?</h5>
-              <p className="small mb-4 opacity-75">Silakan hubungi pustakawan atau admin yang bertugas di perpustakaan.</p>
-              <button className="btn btn-light text-primary fw-bold w-100">Hubungi Admin</button>
-            </div>
-          </div>
+        
+        <div>
+          <Card className="bg-primary text-primary-foreground border-transparent shadow-md">
+            <CardContent className="p-8 text-center flex flex-col items-center">
+              <Headset className="w-16 h-16 mb-6 opacity-90" />
+              <h3 className="text-xl font-bold mb-2">Butuh Bantuan Lain?</h3>
+              <p className="text-primary-foreground/80 text-sm mb-8 leading-relaxed">
+                Silakan hubungi pustakawan atau admin yang bertugas di perpustakaan jika Anda memiliki pertanyaan spesifik.
+              </p>
+              <Button variant="secondary" className="w-full font-semibold">
+                Hubungi Admin
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
